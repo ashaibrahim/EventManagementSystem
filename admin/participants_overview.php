@@ -4,7 +4,7 @@ require_once "../config/session_timeout.php";
 require_once "../config/db.php";
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    die("⛔ Access Denied");
+    die("Access Denied");
 }
 
 $eventId = $_GET['event'] ?? 'all';
@@ -39,7 +39,7 @@ $events = $conn->query("SELECT id, event_name FROM events");
 <?php include "../partials/navbar.php"; ?>
 
 <div class="container mt-5">
-<h3>👥 Event Participants</h3>
+<h3>Event Participants</h3>
 
 <form class="row g-2 mb-3">
 <div class="col-md-5">

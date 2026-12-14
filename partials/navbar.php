@@ -55,21 +55,15 @@ if ($user_id) {
     <div class="collapse navbar-collapse" id="mainNavbar">
     <ul class="navbar-nav ms-auto align-items-lg-center">
 
-        <!-- 🔔 NOTIFICATIONS -->
+        <!-- NOTIFICATIONS -->
         <?php if ($user_id): ?>
         <li class="nav-item dropdown">
             <a class="nav-link position-relative d-flex align-items-center justify-content-center"
                href="#"
                role="button"
                data-bs-toggle="dropdown"
-               style="
-                   font-size: 1.6rem;
-                   width: 42px;
-                   height: 42px;
-                   border-radius: 50%;
-                   background: rgba(255,255,255,0.15);
-               ">
-                🔔
+               id="notifBell">
+                <svg class="bell-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="visually-hidden">Notifications</span>
                 <?php if ($unread > 0): ?>
                     <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">
                         <?= $unread ?>
@@ -103,10 +97,10 @@ if ($user_id) {
                     <li class="dropdown-item small <?= $n['is_read'] ? '' : 'bg-light' ?>"
                         style="cursor: default;">
                         <div class="fw-semibold">
-                            <?= htmlspecialchars($n['title']) ?>
+                            <?= htmlspecialchars(trim(preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}]/u', '', $n['title']))) ?>
                         </div>
                         <div class="text-muted small">
-                            <?= htmlspecialchars($n['message']) ?>
+                            <?= htmlspecialchars(trim(preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}]/u', '', $n['message']))) ?>
                         </div>
                         <div class="text-muted small">
                             <?= date('d M Y, h:i A', strtotime($n['created_at'])) ?>

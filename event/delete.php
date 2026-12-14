@@ -29,14 +29,14 @@ $conn->begin_transaction();
 
 try {
 
-    /* 1️⃣ DELETE REGISTRATIONS FIRST */
+    /* 1. DELETE REGISTRATIONS FIRST */
     $stmt = $conn->prepare(
         "DELETE FROM registrations WHERE event_id = ?"
     );
     $stmt->bind_param("i", $event_id);
     $stmt->execute();
 
-    /* 2️⃣ DELETE EVENT */
+    /* 2. DELETE EVENT */
     $stmt = $conn->prepare(
         "DELETE FROM events WHERE id = ?"
     );

@@ -118,7 +118,7 @@ if (isset($_POST['update_password'])) {
                 <div class="card-body">
 
                     <h4 class="text-center mb-4 system-title">
-                        👤 My Profile
+                        My Profile
                     </h4>
 
                     <?= $message ?>
@@ -203,13 +203,13 @@ if (isset($_POST['update_password'])) {
                         <button type="submit"
                                 name="update_password"
                                 class="btn btn-warning w-100">
-                            🔒 Update Password
+                            Update Password
                         </button>
                     </form>
 
                     <a href="../dashboard/index.php"
                        class="btn btn-outline-secondary mt-3 w-100">
-                        ⬅ Back to Dashboard
+                        Back to Dashboard
                     </a>
 
                 </div>

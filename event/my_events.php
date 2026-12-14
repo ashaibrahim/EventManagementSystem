@@ -53,7 +53,7 @@ $result = $stmt->get_result();
 <div class="container mt-5 mb-5">
 
     <h3 class="mb-4 system-title">
-        📌 My Created Events
+        My Created Events
     </h3>
 
     <?php if ($result->num_rows === 0): ?>
@@ -100,18 +100,18 @@ $result = $stmt->get_result();
 
                                         <a href="edit.php?id=<?= $row['id'] ?>"
                                            class="btn btn-sm btn-outline-primary">
-                                            ✏️ Edit
+                                            Edit
                                         </a>
 
                                         <a href="participants.php?event_id=<?= $row['id'] ?>"
                                            class="btn btn-sm btn-outline-success">
-                                            👥 Participants
+                                            Participants
                                         </a>
 
                                         <a href="delete.php?id=<?= $row['id'] ?>"
                                            class="btn btn-sm btn-outline-danger"
                                            onclick="return confirm('Delete this event?')">
-                                            🗑 Delete
+                                            Delete
                                         </a>
 
                                     </div>
@@ -129,7 +129,7 @@ $result = $stmt->get_result();
     <?php endif; ?>
 
     <a href="../dashboard/index.php" class="btn btn-outline-secondary mt-4">
-        ⬅ Back to Dashboard
+        Back to Dashboard
     </a>
 
 </div>

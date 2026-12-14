@@ -8,7 +8,7 @@ require_once "../config/db.php";
    ADMIN ACCESS CHECK
 ========================= */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    die("⛔ Access Denied");
+    die("Access Denied");
 }
 
 /* =========================
@@ -50,7 +50,7 @@ if (isset($_GET['action'], $_GET['id'])) {
                     VALUES (?, ?, ?, 'approval')
                 ");
 
-                $title = "Event Approved ✅";
+                $title = "Event Approved";
                 $message = "Your event '{$event['event_name']}' has been approved.";
 
                 $notif->bind_param("iss", $event['user_id'], $title, $message);
@@ -85,7 +85,7 @@ if (isset($_GET['action'], $_GET['id'])) {
                 VALUES (?, ?, ?, 'approval')
             ");
 
-            $title = "Event Rejected ❌";
+            $title = "Event Rejected";
             $message = "Your event '{$event['event_name']}' was rejected. Please review.";
 
             $notif->bind_param("iss", $event['user_id'], $title, $message);
@@ -154,7 +154,7 @@ $events = $conn->query("
 
 <div class="container mt-5">
 
-<h3 class="mb-4 system-title">📅 Manage Events</h3>
+<h3 class="mb-4 system-title">Manage Events</h3>
 
 <div class="card shadow-sm">
 <div class="card-body">
@@ -194,7 +194,7 @@ $events = $conn->query("
 <?php endif; ?>
 </td>
 
-<td><?= $e['highlighted'] ? '⭐ Yes' : 'No' ?></td>
+<td><?= $e['highlighted'] ? 'Yes' : 'No' ?></td>
 
 <td>
 <div class="d-flex gap-2 flex-wrap">
@@ -203,13 +203,13 @@ $events = $conn->query("
 <a href="?action=approve&id=<?= $e['id'] ?>"
    class="btn btn-sm btn-success"
    onclick="return confirm('Approve this event?')">
-✔ Approve
+Approve
 </a>
 
 <a href="?action=reject&id=<?= $e['id'] ?>"
    class="btn btn-sm btn-danger"
    onclick="return confirm('Reject this event?')">
-✖ Reject
+Reject
 </a>
 <?php endif; ?>
 
@@ -217,7 +217,7 @@ $events = $conn->query("
 <a href="?action=highlight&id=<?= $e['id'] ?>"
    class="btn btn-sm btn-info"
    onclick="return confirm('Highlight this event?')">
-⭐ Highlight
+Highlight
 </a>
 <?php endif; ?>
 
@@ -225,7 +225,7 @@ $events = $conn->query("
 <a href="?action=archive&id=<?= $e['id'] ?>"
    class="btn btn-sm btn-secondary"
    onclick="return confirm('Archive this event?')">
-🗄 Archive
+Archive
 </a>
 <?php endif; ?>
 
@@ -243,7 +243,7 @@ $events = $conn->query("
 </div>
 
 <a href="../admin/admin.php" class="btn btn-outline-secondary mt-4">
-⬅ Back to Dashboard
+Back to Dashboard
 </a>
 
 </div>

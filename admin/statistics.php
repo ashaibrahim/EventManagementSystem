@@ -2,16 +2,16 @@
 session_start();
 require_once "../config/session_timeout.php";
 
-/* 🔒 MUST BE LOGGED IN */
+/* MUST BE LOGGED IN */
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
 
-/* 🔒 MUST BE ADMIN */
+/* MUST BE ADMIN */
 if ($_SESSION['role'] !== 'admin') {
     http_response_code(403);
-    die("⛔ Access Denied. Admins only.");
+    die("Access Denied. Admins only.");
 }
 
 require_once "../config/db.php";
@@ -43,7 +43,7 @@ $totalParticipants = $conn->query("SELECT COUNT(*) FROM registrations")->fetch_r
 
 <div class="container mt-5">
 
-    <h3 class="mb-4 system-title">📊 Overall System Statistics</h3>
+    <h3 class="mb-4 system-title">Overall System Statistics</h3>
 
     <div class="row">
 
@@ -95,7 +95,7 @@ $totalParticipants = $conn->query("SELECT COUNT(*) FROM registrations")->fetch_r
     </div>
 
     <a href="admin.php" class="btn btn-outline-secondary mt-3">
-        ⬅ Back to Admin Dashboard
+        Back to Admin Dashboard
     </a>
 
 </div>

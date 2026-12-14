@@ -52,15 +52,17 @@ $today = date('Y-m-d');
 <head>
 <title>Event Report</title>
 <style>
-body { font-family: Arial; }
+body { font-family: 'Nunito', Arial, sans-serif; color: #3b2328; }
+h2 { color: #5c1a33; }
 table { width: 100%; border-collapse: collapse; }
-th, td { border: 1px solid #000; padding: 8px; }
-th { background: #198754; color: white; }
+th, td { border: 1px solid #f0d5df; padding: 8px; }
+th { background: #fde7ef; color: #5c1a33; border-bottom: 3px solid #f4a9c4; }
+tr:nth-child(even) td { background: #fff7fa; }
 </style>
 </head>
 <body onload="window.print()">
 
-<h2>📊 Event Participation Report</h2>
+<h2>Event Participation Report</h2>
 
 <table>
 <tr>

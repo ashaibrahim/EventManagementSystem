@@ -14,14 +14,14 @@ $feedbacks = $conn->query("
 ?>
 
 <div class="container mt-4">
-    <h4>📊 Event Feedback</h4>
+    <h4>Event Feedback</h4>
 
     <?php while ($f = $feedbacks->fetch_assoc()): ?>
         <div class="card mb-3 shadow-sm">
             <div class="card-body">
                 <strong><?= htmlspecialchars($f['name']) ?></strong>
-                <span class="text-warning ms-2">
-                    <?= str_repeat("⭐", $f['rating']) ?>
+                <span class="rating-stars ms-2">
+                    <?= str_repeat("★", $f['rating']) . str_repeat("☆", 5 - $f['rating']) ?>
                 </span>
                 <p class="mt-2"><?= nl2br(htmlspecialchars($f['feedback'])) ?></p>
                 <small class="text-muted">

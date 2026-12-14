@@ -2,16 +2,16 @@
 session_start();
 require_once "../config/session_timeout.php";
 
-/* 🔒 MUST BE LOGGED IN */
+/* MUST BE LOGGED IN */
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
 
-/* 🔒 MUST BE ADMIN */
+/* MUST BE ADMIN */
 if ($_SESSION['role'] !== 'admin') {
     http_response_code(403);
-    die("⛔ Access Denied. Admins only.");
+    die("Access Denied. Admins only.");
 }
 
 require_once "../config/db.php";
@@ -36,18 +36,18 @@ require_once "../config/db.php";
 
 <div class="container mt-5">
 
-    <!-- 🔹 TITLE -->
+    <!-- TITLE -->
     <h1 class="fw-bold text-dark mb-3">
-        👑 Admin Dashboard
+        Admin Dashboard
     </h1>
 
-    <!-- 🔹 WELCOME TEXT -->
+    <!-- WELCOME TEXT -->
     <p class="fs-5 text-dark mb-5">
         Welcome, <strong><?= htmlspecialchars($_SESSION['name']) ?></strong>.  
         Use the options below to manage the system.
     </p>
 
-    <!-- 🔹 ACTION CARDS -->
+    <!-- ACTION CARDS -->
     <div class="row g-4">
 
         <!-- MANAGE USERS -->
@@ -55,7 +55,7 @@ require_once "../config/db.php";
             <a href="manage_users.php" class="text-decoration-none">
                 <div class="card shadow-sm h-100 border-0 admin-card">
                     <div class="card-body text-center p-4">
-                        <div class="fs-1 mb-3">👥</div>
+                        <span class="sewn-button sewn-pink mb-3" aria-hidden="true"></span>
                         <h4 class="fw-bold text-dark">Manage Users</h4>
                         <p class="text-muted mt-2">
                             Edit, suspend, or delete system users
@@ -70,7 +70,7 @@ require_once "../config/db.php";
             <a href="manage_events.php" class="text-decoration-none">
                 <div class="card shadow-sm h-100 border-0 admin-card">
                     <div class="card-body text-center p-4">
-                        <div class="fs-1 mb-3">📅</div>
+                        <span class="sewn-button sewn-lilac mb-3" aria-hidden="true"></span>
                         <h4 class="fw-bold text-dark">Manage Events</h4>
                         <p class="text-muted mt-2">
                             Approve, highlight, or archive events
@@ -85,7 +85,7 @@ require_once "../config/db.php";
             <a href="reports.php" class="text-decoration-none">
                 <div class="card shadow-sm h-100 border-0 admin-card">
                     <div class="card-body text-center p-4">
-                        <div class="fs-1 mb-3">📊</div>
+                        <span class="sewn-button sewn-butter mb-3" aria-hidden="true"></span>
                         <h4 class="fw-bold text-dark">Generate Reports</h4>
                         <p class="text-muted mt-2">
                             Monthly & category-based analytics

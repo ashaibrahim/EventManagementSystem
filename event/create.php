@@ -37,14 +37,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
        POSTER UPLOAD
     ========================= */
     if (!isset($_FILES['poster']) || $_FILES['poster']['error'] !== 0) {
-        $message = "<div class='alert alert-danger'>❌ Poster upload failed</div>";
+        $message = "<div class='alert alert-danger'>Poster upload failed</div>";
     } else {
 
         $poster_name = time() . "_" . basename($_FILES['poster']['name']);
         $target = "../uploads/" . $poster_name;
 
         if (!move_uploaded_file($_FILES['poster']['tmp_name'], $target)) {
-            $message = "<div class='alert alert-danger'>❌ Failed to save poster</div>";
+            $message = "<div class='alert alert-danger'>Failed to save poster</div>";
         }
     }
 
@@ -91,13 +91,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
         if ($stmt->execute()) {
             $message = "
             <div class='alert alert-success'>
-                ✅ Event submitted successfully.<br>
-                ⏳ Waiting for admin approval.
+                Event submitted successfully.<br>
+                Waiting for admin approval.
             </div>";
         } else {
             $message = "
             <div class='alert alert-danger'>
-                ❌ Database error: {$stmt->error}
+                Database error: {$stmt->error}
             </div>";
         }
 // notify admin about new event approval request
@@ -143,7 +143,7 @@ while ($a = $admins->fetch_assoc()) {
 <div class="card shadow-sm">
 <div class="card-body">
 
-<h3 class="text-center mb-4 system-title">➕ Create New Event</h3>
+<h3 class="text-center mb-4 system-title">Create New Event</h3>
 
 <?= $message ?>
 
@@ -240,8 +240,8 @@ while ($a = $admins->fetch_assoc()) {
 <div class="mb-3">
 <label class="form-label">Event Visibility</label>
 <select name="visibility" class="form-select" required>
-<option value="public">🌍 Public</option>
-<option value="university">🏫 University Only</option>
+<option value="public">Public</option>
+<option value="university">University Only</option>
 </select>
 </div>
 
@@ -255,7 +255,7 @@ while ($a = $admins->fetch_assoc()) {
 Create Event
 </button>
 <a href="../dashboard/index.php" class="btn btn-outline-secondary">
-⬅ Back
+Back
 </a>
 </div>
 

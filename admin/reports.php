@@ -3,9 +3,9 @@ session_start();
 require_once "../config/session_timeout.php";
 require_once "../config/db.php";
 
-/* 🔒 ADMIN ONLY */
+/* ADMIN ONLY */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    die("⛔ Access Denied");
+    die("Access Denied");
 }
 
 /* =========================
@@ -73,7 +73,7 @@ $result = $stmt->get_result();
 
 <div class="container mt-5">
 
-<h3 class="mb-4">📊 Event Participation Reports</h3>
+<h3 class="mb-4">Event Participation Reports</h3>
 
 <!-- =========================
      FILTER FORM
@@ -115,7 +115,7 @@ $result = $stmt->get_result();
 <div class="col-md-3 d-grid align-items-end">
     <a href="export_pdf.php?month=<?= $month ?>&type=<?= $type ?>"
        class="btn btn-outline-danger">
-        🧾 Export PDF
+        Export PDF
     </a>
 </div>
 
@@ -173,7 +173,7 @@ $statusBadge = ($status === "Done") ? "success" : "warning";
 <?php endif; ?>
 
 <a href="admin.php" class="btn btn-secondary mt-3">
-⬅ Back to Admin Dashboard
+Back to Admin Dashboard
 </a>
 
 </div>

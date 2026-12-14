@@ -3,10 +3,10 @@ session_start();
 require_once "../config/session_timeout.php";
 require_once "../config/db.php";
 
-/* 🔒 ADMIN ONLY */
+/* ADMIN ONLY */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     http_response_code(403);
-    die("⛔ Access Denied");
+    die("Access Denied");
 }
 
 /* ALLOWED TYPES */
@@ -53,7 +53,7 @@ $result = $stmt->get_result();
 
 <div class="container mt-5">
 
-<h3 class="mb-4">📅 All Events</h3>
+<h3 class="mb-4">All Events</h3>
 
 <!-- FILTER -->
 <form class="row g-2 mb-4">

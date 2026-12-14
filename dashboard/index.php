@@ -106,7 +106,7 @@ $events = $stmt->get_result();
 <div class="container mt-5">
 
 <h3 class="mb-2">
-Welcome, <?= htmlspecialchars($_SESSION['name']) ?> 👋
+Welcome, <?= htmlspecialchars($_SESSION['name']) ?>
 </h3>
 
 <p class="text-muted mb-4">
@@ -126,7 +126,7 @@ Role:
         <a href="../event/create.php" class="text-decoration-none">
             <div class="card shadow-lg border-0 create-event-card h-100">
                 <div class="card-body d-flex align-items-center p-4">
-                    <div class="me-4 fs-1 text-success">➕</div>
+                    <span class="me-4 sewn-button sewn-pink" aria-hidden="true"></span>
                     <div>
                         <h4 class="fw-bold mb-1 text-dark">Create New Event</h4>
                         <p class="text-muted mb-0">Organize workshops, seminars & more</p>
@@ -142,7 +142,7 @@ Role:
         <a href="../dashboard/registrations.php" class="text-decoration-none">
             <div class="card shadow-lg border-0 registered-event-card h-100">
                 <div class="card-body d-flex align-items-center p-4">
-                    <div class="me-4 fs-1 text-primary">📌</div>
+                    <span class="me-4 sewn-button sewn-mint" aria-hidden="true"></span>
                     <div>
                         <h4 class="fw-bold mb-1 text-dark">Registered Events</h4>
                         <p class="text-muted mb-0">See the events you’re participating in</p>
@@ -154,7 +154,7 @@ Role:
 
 </div>
 
-<h4 class="mb-4">📅 Available Events</h4>
+<h4 class="mb-4">Available Events</h4>
 
 <!-- SEARCH & FILTER -->
 <div class="card shadow-sm mb-4 border-0">
@@ -165,7 +165,7 @@ Role:
                 <input type="text" name="search"
                        value="<?= htmlspecialchars($search) ?>"
                        class="form-control form-control-sm"
-                       placeholder="🔍 Search events">
+                       placeholder="Search events">
             </div>
 
             <div class="col-md-3">
@@ -213,7 +213,7 @@ No approved events available.
 <h5><?= htmlspecialchars($event['event_name']) ?></h5>
 
 <span class="badge <?= $event['visibility']=='university'?'bg-warning text-dark':'bg-success' ?>">
-<?= $event['visibility']=='university'?'🏫 University Only':'🌍 Public' ?>
+<?= $event['visibility']=='university'?'University Only':'Public' ?>
 </span>
 
 <p class="mt-2"><strong>Date:</strong> <?= $event['event_date'] ?></p>

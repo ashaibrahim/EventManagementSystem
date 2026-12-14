@@ -109,7 +109,7 @@ if (isset($_POST['update'])) {
                 VALUES (?, ?, ?, 'update')
             ");
 
-            $title = "Event Updated ✏️";
+            $title = "Event Updated";
             $msg   = "Details for '{$event_name}' have been updated.";
 
             $notif->bind_param("iss", $p['user_id'], $title, $msg);
@@ -123,7 +123,7 @@ if (isset($_POST['update'])) {
         exit;
 
     } else {
-        $message = "❌ Failed to update event";
+        $message = "Failed to update event";
     }
 
     $stmt->close();
@@ -146,7 +146,7 @@ if (isset($_POST['update'])) {
 
 <div class="container mt-5 mb-5">
 
-<h3 class="mb-4 system-title">✏️ Edit Event</h3>
+<h3 class="mb-4 system-title">Edit Event</h3>
 
 <div class="card shadow-sm">
 <div class="card-body">
@@ -259,8 +259,8 @@ foreach ($types as $t):
 </div>
 
 <div class="d-flex gap-2">
-<button type="submit" name="update" class="btn btn-primary">💾 Update Event</button>
-<a href="my_events.php" class="btn btn-outline-secondary">⬅ Back</a>
+<button type="submit" name="update" class="btn btn-primary">Update Event</button>
+<a href="my_events.php" class="btn btn-outline-secondary">Back</a>
 </div>
 
 </form>

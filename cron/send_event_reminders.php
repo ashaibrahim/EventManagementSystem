@@ -38,7 +38,7 @@ while ($row = $result->fetch_assoc()) {
         VALUES (?, ?, ?, 'reminder', ?)
     ");
 
-    $title = "Event Reminder ⏰";
+    $title = "Event Reminder";
     $msg   = "Reminder: '{$row['event_name']}' is happening tomorrow ({$row['event_date']}).";
     $today = date('Y-m-d');
 

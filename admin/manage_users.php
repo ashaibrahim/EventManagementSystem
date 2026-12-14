@@ -4,7 +4,7 @@ require_once "../config/session_timeout.php";
 require_once "../config/db.php";
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    die("⛔ Access Denied");
+    die("Access Denied");
 }
 
 /* Handle actions */
@@ -41,8 +41,8 @@ $users = $conn->query("SELECT id, name, email, role, status FROM users");
 
     <!-- PAGE HEADER -->
     <div class="card shadow-sm mb-4 border-0">
-        <div class="card-body bg-success text-white rounded">
-            <h2 class="fw-bold mb-1 text-white">👥 Manage Users</h2>
+        <div class="card-body page-banner rounded">
+            <h2 class="fw-bold mb-1">Manage Users</h2>
             <p class="mb-0">
                 Activate, suspend, or remove system users
             </p>

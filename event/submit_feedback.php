@@ -24,7 +24,7 @@ $event = $conn->query("
 ")->fetch_assoc();
 
 // Send notification
-$title   = "New Event Feedback ⭐";
+$title   = "New Event Feedback";
 $message = "Your event '{$event['event_name']}' received a $rating-star rating.";
 
 $stmt = $conn->prepare("

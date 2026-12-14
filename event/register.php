@@ -73,7 +73,7 @@ if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
             VALUES (?, ?, ?, 'registration')
         ");
 
-        $title   = "New Participant Registered 👤";
+        $title   = "New Participant Registered";
         $message = "A new participant has registered for your event '{$event_name}'.";
 
         $notif->bind_param("iss", $creator_id, $title, $message);
@@ -89,7 +89,7 @@ if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
         exit;
 
     } else {
-        $error = "❌ Registration failed. Please try again.";
+        $error = "Registration failed. Please try again.";
     }
 
     $insert->close();
@@ -126,12 +126,12 @@ if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
 
 <?php if ($isCreator): ?>
     <div class="alert alert-danger">
-        ❌ You cannot register for an event you created.
+        You cannot register for an event you created.
     </div>
 
 <?php elseif ($alreadyRegistered): ?>
     <div class="alert alert-warning">
-        ⚠ You are already registered for this event.
+        You are already registered for this event.
     </div>
 
 <?php else: ?>
@@ -147,7 +147,7 @@ if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
         <button type="submit"
                 name="confirm_register"
                 class="btn btn-primary me-2">
-            ✅ Yes, Register Me
+            Yes, Register Me
         </button>
 
         <a href="../dashboard/index.php"

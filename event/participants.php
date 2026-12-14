@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['reg
             VALUES (?, ?, ?, 'registration')
         ");
 
-        $title = "Registration Approved 🎉";
+        $title = "Registration Approved";
         $msg   = "Your registration for '{$event_name}' has been approved.";
 
         $notif->bind_param("iss", $participant_id, $title, $msg);
@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['reg
             VALUES (?, ?, ?, 'registration')
         ");
 
-        $title = "Registration Rejected ❌";
+        $title = "Registration Rejected";
         $msg   = "Your registration for '{$event_name}' has been rejected.";
 
         $notif->bind_param("iss", $participant_id, $title, $msg);
@@ -180,6 +180,7 @@ $result = $stmt->get_result();
 <meta charset="UTF-8">
 <title>Participants | EventRia</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
 </head>
 
 <body class="bg-light">
@@ -189,11 +190,11 @@ $result = $stmt->get_result();
 <div class="container mt-5">
 
 <h3 class="mb-3">
-👥 Participants — <?= htmlspecialchars($event_name) ?>
+Participants — <?= htmlspecialchars($event_name) ?>
 </h3>
 
 <a href="?event_id=<?= $event_id ?>&export=csv" class="btn btn-success mb-3">
-⬇ Export CSV
+Export CSV
 </a>
 
 <?php if ($result->num_rows === 0): ?>
@@ -256,7 +257,7 @@ $row['status']=='approved'?'success':
 <?php endif; ?>
 
 <a href="my_events.php" class="btn btn-secondary mt-3">
-⬅ Back to My Events
+Back to My Events
 </a>
 
 </div>

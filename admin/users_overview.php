@@ -5,7 +5,7 @@ require_once "../config/db.php";
 
 /* ADMIN ONLY */
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    die("⛔ Access Denied");
+    die("Access Denied");
 }
 
 $roleFilter = $_GET['role'] ?? 'all';
@@ -32,7 +32,7 @@ $result = $stmt->get_result();
 <?php include "../partials/navbar.php"; ?>
 
 <div class="container mt-5">
-<h3>👥 All Users</h3>
+<h3>All Users</h3>
 
 <form class="row g-2 mb-3">
     <div class="col-md-3">

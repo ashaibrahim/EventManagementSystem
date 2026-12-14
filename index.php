@@ -108,7 +108,7 @@ $result = $stmt->get_result();
 <!-- ===================== HERO ====================== -->
 <section class="py-5 bg-white border-bottom">
 <div class="container text-center">
-<h1 class="fw-bold mb-3">Discover, Join & Create Campus Events 🎉</h1>
+<h1 class="fw-bold mb-3">Discover, Join & Create Campus Events</h1>
 <p class="text-muted fs-5 mb-4">
 From workshops and seminars to competitions and festivals —
 <br class="d-none d-md-block">
@@ -126,7 +126,7 @@ Join Event
 <!-- ===================== FILTER ====================== -->
 <div class="container mt-5">
 
-<h2 class="mb-4 text-center">📅 Upcoming Public Events</h2>
+<h2 class="mb-4 text-center">Upcoming Public Events</h2>
 
 <div class="card shadow-sm mb-4">
 <div class="card-body">
@@ -138,7 +138,7 @@ Join Event
        name="search"
        value="<?= htmlspecialchars($search) ?>"
        class="form-control"
-       placeholder="🔍 Search events">
+       placeholder="Search events">
 </div>
 
 <div class="col-md-2">
@@ -182,20 +182,20 @@ No events match your search.
 <div class="card-body">
 <h5><?= htmlspecialchars($row['event_name']) ?></h5>
 
-<span class="badge bg-success">🌍 Public</span>
+<span class="badge bg-success">Public</span>
 
 <p class="mt-2"><strong>Date:</strong> <?= $row['event_date'] ?></p>
 <p><strong>Organizer:</strong> <?= htmlspecialchars($row['organizer']) ?></p>
 <p><strong>Venue:</strong> <?= htmlspecialchars($row['venue']) ?></p>
 
 <div class="d-grid gap-2">
-    <!-- 🔍 VIEW DETAILS -->
+    <!-- VIEW DETAILS -->
     <a href="event/view.php?id=<?= $row['id'] ?>"
        class="btn btn-outline-secondary btn-sm">
         View Details
     </a>
 
-    <!-- 🔐 REGISTER -->
+    <!-- REGISTER -->
     <button class="btn btn-primary btn-sm"
             onclick="showLoginAlert()">
         Register

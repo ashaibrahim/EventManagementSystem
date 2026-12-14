@@ -35,6 +35,7 @@ $result = $stmt->get_result();
 <meta charset="UTF-8">
 <title>My Registered Events | EventRia</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css">
 </head>
 
 <body class="bg-light">
@@ -42,7 +43,7 @@ $result = $stmt->get_result();
 
 <div class="container mt-5">
 
-<h3 class="mb-4">📌 My Registered Events</h3>
+<h3 class="mb-4">My Registered Events</h3>
 
 <?php if ($result->num_rows === 0): ?>
 <div class="alert alert-info">You have not registered for any events yet.</div>
@@ -102,7 +103,7 @@ Unregister
 </table>
 <?php endif; ?>
 
-<a href="../dashboard/index.php" class="btn btn-secondary mt-3">⬅ Back</a>
+<a href="../dashboard/index.php" class="btn btn-secondary mt-3">Back</a>
 
 </div>
 </body>
