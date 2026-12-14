@@ -1,0 +1,108 @@
+/* ===== EventRia SAGE GREEN THEME ===== */
+
+body {
+    background-color: #b1f0c1; /* soft sage background */
+    font-family: "Segoe UI", sans-serif;
+    color: #2f4f3e; /* dark sage text */
+}
+
+/* NAVBAR */
+.navbar-custom {
+    background-color: #dfeee6;
+}
+
+.system-title {
+    color: #2f4f3e;
+    font-size: 1.1rem;
+}
+
+.navbar-custom .nav-link {
+    color: #355f4b !important;
+    font-weight: 500;
+}
+
+.navbar-custom .nav-link:hover {
+    color: #1f3d2b !important;
+}
+
+/* ===== SYSTEM TITLE STYLING ===== */
+
+.system-title {
+    line-height: 1.1;
+}
+
+.system-title-main {
+    font-size: 1.6rem;        /* Bigger, elegant */
+    font-weight: 700;
+    color: #2f4f3e;           /* Dark sage green */
+    letter-spacing: 1px;
+}
+
+.system-title-sub {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: #4e7c65;           /* Slightly lighter green */
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* HEADINGS */
+h1, h2, h3, h4, h5, h6 {
+    color: #2f4f3e;
+}
+
+/* CARDS */
+.card {
+    border-radius: 14px;
+    background-color: #ffffff;
+    border: 1px solid #d6e5dc;
+}
+
+.card-title {
+    color: #2f4f3e;
+}
+
+.create-event-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-left: 6px solid #198754; /* Bootstrap green */
+}
+
+.create-event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* BUTTONS */
+.btn-primary {
+    background-color: #5f8f77;
+    border-color: #5f8f77;
+}
+
+.btn-primary:hover {
+    background-color: #4e7c65;
+    border-color: #4e7c65;
+}
+
+.btn-outline-secondary {
+    color: #4e7c65;
+    border-color: #4e7c65;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #4e7c65;
+    color: #ffffff;
+}
+
+/* TABLES */
+.table-dark {
+    background-color: #5f8f77;
+}
+
+/* FOOTER */
+footer {
+    margin-top: 60px;
+    padding: 15px;
+    text-align: center;
+    color: #355f4b;
+    font-size: 14px;
+}
