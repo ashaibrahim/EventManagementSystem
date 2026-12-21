@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../includes/upload_helper.php";
 
 $user_id = $_SESSION['user_id'];
 $id      = (int)($_GET['id'] ?? 0);
@@ -50,18 +51,20 @@ if (isset($_POST['update'])) {
     $fee               = $_POST['fee'];
     $remarks           = $_POST['remarks'];
 
-    /* Optional poster update */
+    /* Optional poster update (CR-03: checked on the server) */
+    $poster_name = $event['poster'];
     if (!empty($_FILES['poster']['name'])) {
-        $poster_name = time() . "_" . basename($_FILES['poster']['name']);
-        move_uploaded_file(
-            $_FILES['poster']['tmp_name'],
-            "../uploads/" . $poster_name
-        );
-    } else {
-        $poster_name = $event['poster'];
+        $uploadError = "";
+        $newPoster   = savePoster($_FILES['poster'], $uploadError);
+        if ($newPoster === null) {
+            $message = $uploadError;
+        } else {
+            $poster_name = $newPoster;
+        }
     }
 
     /* UPDATE EVENT */
+    if ($message === "") { // CR-03: only save when the poster is valid
     $stmt = $conn->prepare("
         UPDATE events SET
             event_name=?, description=?, organizer=?, contact_person=?, contact_no=?,
@@ -122,6 +125,7 @@ if (isset($_POST['update'])) {
     }
 
     $stmt->close();
+    }
 }
 ?>
 <!DOCTYPE html>

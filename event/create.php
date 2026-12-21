@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../includes/upload_helper.php";
 
 $message = "";
 
@@ -37,16 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     /* =========================
        POSTER UPLOAD
     ========================= */
-    if (!isset($_FILES['poster']) || $_FILES['poster']['error'] !== 0) {
-        $message = "<div class='alert alert-danger'>Poster upload failed</div>";
-    } else {
+    /* CR-03: check the poster on the server and save it with a random name */
+    $uploadError = "";
+    $poster_name = savePoster($_FILES['poster'] ?? [], $uploadError);
 
-        $poster_name = time() . "_" . basename($_FILES['poster']['name']);
-        $target = "../uploads/" . $poster_name;
-
-        if (!move_uploaded_file($_FILES['poster']['tmp_name'], $target)) {
-            $message = "<div class='alert alert-danger'>Failed to save poster</div>";
-        }
+    if ($poster_name === null) {
+        $message = "<div class='alert alert-danger'>" . htmlspecialchars($uploadError) . "</div>";
     }
 
     /* =========================

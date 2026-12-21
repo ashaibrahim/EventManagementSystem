@@ -7,8 +7,15 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once "../config/db.php";
+require_once "../config/csrf.php";
 
-$event_id = $_GET['id'] ?? 0;
+/* CR-03: only accept a POST form with a valid CSRF token */
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
+    http_response_code(403);
+    die("Invalid request.");
+}
+
+$event_id = (int)($_POST['id'] ?? 0);
 $user_id  = $_SESSION['user_id'];
 
 /* Fetch event to verify ownership */
