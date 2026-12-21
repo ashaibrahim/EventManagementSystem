@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once "../config/db.php";
+require_once "../includes/NotificationService.php";
 
 $user_id  = $_SESSION['user_id'];
 $event_id = (int)$_POST['event_id'];
@@ -27,12 +28,8 @@ $event = $conn->query("
 $title   = "New Event Feedback";
 $message = "Your event '{$event['event_name']}' received a $rating-star rating.";
 
-$stmt = $conn->prepare("
-    INSERT INTO notifications (user_id, title, message, type)
-    VALUES (?, ?, ?, 'feedback')
-");
-$stmt->bind_param("iss", $event['user_id'], $title, $message);
-$stmt->execute();
+$notifier = new NotificationService($conn);
+$notifier->send($event['user_id'], $title, $message, 'feedback');
 
 header("Location: ../dashboard/index.php");
 exit;

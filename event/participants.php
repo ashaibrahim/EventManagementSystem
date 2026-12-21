@@ -7,6 +7,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once "../config/db.php";
+require_once "../includes/NotificationService.php";
 
 $user_id  = $_SESSION['user_id'];
 $event_id = (int)($_GET['event_id'] ?? 0);
@@ -75,17 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['reg
         $stmt->close();
 
         /* Notify participant */
-        $notif = $conn->prepare("
-            INSERT INTO notifications (user_id, title, message, type)
-            VALUES (?, ?, ?, 'registration')
-        ");
-
         $title = "Registration Approved";
         $msg   = "Your registration for '{$event_name}' has been approved.";
 
-        $notif->bind_param("iss", $participant_id, $title, $msg);
-        $notif->execute();
-        $notif->close();
+        $notifier = new NotificationService($conn);
+        $notifier->send($participant_id, $title, $msg, 'registration');
     }
 
     if ($action === 'reject') {
@@ -100,17 +95,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['reg
         $stmt->close();
 
         /* Notify participant */
-        $notif = $conn->prepare("
-            INSERT INTO notifications (user_id, title, message, type)
-            VALUES (?, ?, ?, 'registration')
-        ");
-
         $title = "Registration Rejected";
         $msg   = "Your registration for '{$event_name}' has been rejected.";
 
-        $notif->bind_param("iss", $participant_id, $title, $msg);
-        $notif->execute();
-        $notif->close();
+        $notifier = new NotificationService($conn);
+        $notifier->send($participant_id, $title, $msg, 'registration');
     }
 
     /* =========================
