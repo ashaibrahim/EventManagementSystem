@@ -2,15 +2,35 @@
 session_start();
 require_once "../config/db.php";
 
-$event_id = (int)$_GET['event_id'];
+/* CR-03: only the event organiser or an admin can read the feedback */
+if (!isset($_SESSION['user_id'])) {
+    header("Location: ../auth/login.php");
+    exit;
+}
 
-$feedbacks = $conn->query("
+$event_id = (int)($_GET['event_id'] ?? 0);
+
+$owner = $conn->prepare("SELECT user_id FROM events WHERE id = ?");
+$owner->bind_param("i", $event_id);
+$owner->execute();
+$event = $owner->get_result()->fetch_assoc();
+$owner->close();
+
+if (!$event || ($event['user_id'] != $_SESSION['user_id'] && ($_SESSION['role'] ?? '') !== 'admin')) {
+    http_response_code(403);
+    die("Access denied");
+}
+
+$list = $conn->prepare("
     SELECT u.name, f.rating, f.feedback, f.created_at
     FROM event_feedback f
     JOIN users u ON u.id = f.user_id
-    WHERE f.event_id = $event_id
+    WHERE f.event_id = ?
     ORDER BY f.created_at DESC
 ");
+$list->bind_param("i", $event_id);
+$list->execute();
+$feedbacks = $list->get_result();
 ?>
 
 <div class="container mt-4">
