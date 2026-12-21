@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../includes/registration_helper.php";
 
 $user_id  = $_SESSION['user_id'];
 $event_id = (int)($_GET['id'] ?? 0);
@@ -16,7 +17,8 @@ $event_id = (int)($_GET['id'] ?? 0);
    FETCH EVENT
 ========================= */
 $stmt = $conn->prepare("
-    SELECT id, event_name, user_id 
+    SELECT id, event_name, user_id, status, visibility,
+           reg_close_date, max_participant
     FROM events 
     WHERE id = ?
 ");
@@ -54,15 +56,39 @@ $check->close();
 $error = "";
 
 /* =========================
+   REGISTRATION RULES (CR-02)
+========================= */
+$role        = $_SESSION['role'] ?? 'public';
+$blockReason = "";
+
+if ($event['status'] !== 'approved') {
+    $blockReason = "This event is not open for registration.";
+} elseif ($event['visibility'] === 'university'
+          && !in_array($role, ['student', 'staff', 'admin'])) {
+    $blockReason = "This event is only open to UMS students and staff.";
+} elseif (!empty($event['reg_close_date'])
+          && date('Y-m-d') > $event['reg_close_date']) {
+    $blockReason = "Registration closed on "
+                 . date('d M Y', strtotime($event['reg_close_date'])) . ".";
+}
+
+$eventFull = isEventFull($conn, $event_id, $event['max_participant']);
+
+/* =========================
    HANDLE REGISTRATION
 ========================= */
-if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
+if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator
+    && $blockReason === "") {
+
+    /* Full event: join the waiting list instead */
+    $newStatus = isEventFull($conn, $event_id, $event['max_participant'])
+               ? 'waitlisted' : 'pending';
 
     $insert = $conn->prepare("
         INSERT INTO registrations (user_id, event_id, status)
-        VALUES (?, ?, 'pending')
+        VALUES (?, ?, ?)
     ");
-    $insert->bind_param("ii", $user_id, $event_id);
+    $insert->bind_param("iis", $user_id, $event_id, $newStatus);
 
     if ($insert->execute()) {
 
@@ -70,15 +96,18 @@ if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
            NOTIFY EVENT CREATOR
         ========================= */
         $title   = "New Participant Registered";
-        $message = "A new participant has registered for your event '{$event_name}'.";
+        $message = $newStatus === 'waitlisted'
+                 ? "A new participant joined the waiting list for your event '{$event_name}'."
+                 : "A new participant has registered for your event '{$event_name}'.";
 
         $notifier = new NotificationService($conn);
         $notifier->send($creator_id, $title, $message, 'registration');
 
-        $_SESSION['register_success'] =
-            "You have successfully registered for <strong>" .
-            htmlspecialchars($event_name) .
-            "</strong>.";
+        $_SESSION['register_success'] = $newStatus === 'waitlisted'
+            ? "The event is full. You have been added to the <strong>waiting list</strong> for <strong>"
+              . htmlspecialchars($event_name) . "</strong>."
+            : "You have successfully registered for <strong>"
+              . htmlspecialchars($event_name) . "</strong>.";
 
         header("Location: ../dashboard/index.php");
         exit;
@@ -129,7 +158,18 @@ if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
         You are already registered for this event.
     </div>
 
+<?php elseif ($blockReason): ?>
+    <div class="alert alert-danger">
+        <?= htmlspecialchars($blockReason) ?>
+    </div>
+
 <?php else: ?>
+    <?php if ($eventFull): ?>
+        <div class="alert alert-info">
+            This event is full. If you continue, you will join the waiting list.
+        </div>
+    <?php endif; ?>
+
     <p class="text-muted mb-4">
         Are you sure you want to register for this event?
     </p>

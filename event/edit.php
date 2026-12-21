@@ -9,6 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
 require_once "../includes/upload_helper.php";
+require_once "../includes/registration_helper.php";
 
 $user_id = $_SESSION['user_id'];
 $id      = (int)($_GET['id'] ?? 0);
@@ -48,6 +49,7 @@ if (isset($_POST['update'])) {
     $event_time        = $_POST['event_time'];
     $mode              = $_POST['mode'];
     $max_participant   = $_POST['max_participant'];
+    $reg_close_date    = !empty($_POST['reg_close_date']) ? $_POST['reg_close_date'] : null;
     $fee               = $_POST['fee'];
     $remarks           = $_POST['remarks'];
 
@@ -63,18 +65,23 @@ if (isset($_POST['update'])) {
         }
     }
 
+    /* CR-02: registration must close on or before the event date */
+    if ($reg_close_date && $reg_close_date > $event_date) {
+        $message = "Registration close date cannot be after the event date.";
+    }
+
     /* UPDATE EVENT */
-    if ($message === "") { // CR-03: only save when the poster is valid
+    if ($message === "") { // CR-02 + CR-03: only save when the dates and poster are valid
     $stmt = $conn->prepare("
         UPDATE events SET
             event_name=?, description=?, organizer=?, contact_person=?, contact_no=?,
             type=?, venue=?, event_date=?, event_time=?, mode=?,
-            max_participant=?, fee=?, remarks=?, poster=?
+            reg_close_date=?, max_participant=?, fee=?, remarks=?, poster=?
         WHERE id=?
     ");
 
     $stmt->bind_param(
-        "ssssssssssisssi",
+        "sssssssssssisssi",
         $event_name,
         $description,
         $organizer,
@@ -85,6 +92,7 @@ if (isset($_POST['update'])) {
         $event_date,
         $event_time,
         $mode,
+        $reg_close_date,
         $max_participant,
         $fee,
         $remarks,
@@ -116,6 +124,12 @@ if (isset($_POST['update'])) {
         }
 
         $participants->close();
+
+        /* CR-02: if the organiser added seats, fill them from the waiting list */
+        $notifier = new NotificationService($conn);
+        while (promoteFromWaitlist($conn, $id, $notifier)) {
+            // keep promoting until the event is full or the list is empty
+        }
 
         header("Location: my_events.php");
         exit;
@@ -230,9 +244,15 @@ foreach ($types as $t):
 
 <div class="row">
 <div class="col-md-6 mb-3">
-<label class="form-label">Max Participants</label>
-<input type="number" name="max_participant" class="form-control"
+<label class="form-label" for="max_participant">Max Participants</label>
+<input type="number" id="max_participant" name="max_participant" class="form-control" min="1"
        value="<?= $event['max_participant'] ?>">
+</div>
+
+<div class="col-md-6 mb-3">
+<label class="form-label" for="reg_close_date">Registration Close Date</label>
+<input type="date" id="reg_close_date" name="reg_close_date" class="form-control"
+       value="<?= htmlspecialchars($event['reg_close_date'] ?? '') ?>">
 </div>
 
 <div class="col-md-6 mb-3">
@@ -246,28 +266,3 @@ foreach ($types as $t):
 <label class="form-label">Remarks</label>
 <textarea name="remarks" class="form-control" rows="2"><?= htmlspecialchars($event['remarks']) ?></textarea>
 </div>
-
-<div class="mb-3">
-<label class="form-label">Current Poster</label><br>
-<img src="../uploads/<?= htmlspecialchars($event['poster']) ?>" width="160" class="rounded shadow-sm">
-</div>
-
-<div class="mb-4">
-<label class="form-label">Change Poster (optional)</label>
-<input type="file" name="poster" class="form-control" accept="image/*">
-</div>
-
-<div class="d-flex gap-2">
-<button type="submit" name="update" class="btn btn-primary">Update Event</button>
-<a href="my_events.php" class="btn btn-outline-secondary">Back</a>
-</div>
-
-</form>
-
-</div>
-</div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>

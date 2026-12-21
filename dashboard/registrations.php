@@ -76,6 +76,8 @@ $result = $stmt->get_result();
 <span class="badge bg-success">Approved</span>
 <?php elseif ($status === 'rejected'): ?>
 <span class="badge bg-danger">Rejected</span>
+<?php elseif ($status === 'waitlisted'): ?>
+<span class="badge bg-info text-dark">Waitlisted</span>
 <?php else: ?>
 <span class="badge bg-warning text-dark">Pending</span>
 <?php endif; ?>
