@@ -268,13 +268,14 @@ foreach ($types as $t):
 </div>
 
 <div class="mb-3">
-<label class="form-label">Current Poster</label><br>
-<img src="../uploads/<?= htmlspecialchars($event['poster']) ?>" width="160" class="rounded shadow-sm">
+<p class="form-label mb-1">Current Poster</p>
+<img src="../uploads/<?= htmlspecialchars($event['poster']) ?>" width="160" class="rounded shadow-sm"
+     alt="Current poster for <?= htmlspecialchars($event['event_name']) ?>">
 </div>
 
 <div class="mb-4">
-<label class="form-label">Change Poster (optional)</label>
-<input type="file" name="poster" class="form-control" accept="image/*">
+<label class="form-label" for="poster">Change Poster (optional)</label>
+<input type="file" id="poster" name="poster" class="form-control" accept="image/*">
 </div>
 
 <div class="d-flex gap-2">
@@ -288,6 +289,8 @@ foreach ($types as $t):
 </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+        crossorigin="anonymous"></script>
 </body>
 </html>
