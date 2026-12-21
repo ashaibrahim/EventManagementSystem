@@ -2,23 +2,47 @@
 session_start();
 require_once "../config/session_timeout.php";
 require_once "../config/db.php";
+require_once "../config/csrf.php";
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     die("Access Denied");
 }
 
-/* Handle actions */
-if (isset($_GET['action'], $_GET['id'])) {
-    $id = (int)$_GET['id'];
+/* Handle actions (CR-03: POST with a CSRF token only) */
+$error = "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'])) {
 
-    if ($_GET['action'] === 'suspend') {
-        $conn->query("UPDATE users SET status='suspended' WHERE id=$id");
+    if (!csrf_verify()) {
+        http_response_code(403);
+        die("Invalid request.");
     }
-    if ($_GET['action'] === 'activate') {
-        $conn->query("UPDATE users SET status='active' WHERE id=$id");
+
+    $id     = (int)$_POST['id'];
+    $action = $_POST['action'];
+
+    if ($action === 'suspend' || $action === 'activate') {
+        $newStatus = $action === 'suspend' ? 'suspended' : 'active';
+        $stmt = $conn->prepare("UPDATE users SET status=? WHERE id=?");
+        $stmt->bind_param("si", $newStatus, $id);
+        $stmt->execute();
+        $stmt->close();
     }
-    if ($_GET['action'] === 'delete') {
-        $conn->query("DELETE FROM users WHERE id=$id");
+
+    if ($action === 'delete') {
+        try {
+            $stmt = $conn->prepare("DELETE FROM users WHERE id=?");
+            $stmt->bind_param("i", $id);
+            $stmt->execute();
+            $stmt->close();
+        } catch (mysqli_sql_exception $e) {
+            // The user still owns events or registrations (foreign keys)
+            $error = "This user cannot be deleted because they still have events or registrations. Suspend the account instead.";
+        }
+    }
+
+    if ($error === "") {
+        header("Location: manage_users.php");
+        exit;
     }
 }
 
@@ -38,6 +62,10 @@ $users = $conn->query("SELECT id, name, email, role, status FROM users");
 <?php include "../partials/navbar.php"; ?>
 
 <div class="container mt-5">
+
+    <?php if ($error): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
 
     <!-- PAGE HEADER -->
     <div class="card shadow-sm mb-4 border-0">
@@ -91,23 +119,27 @@ $users = $conn->query("SELECT id, name, email, role, status FROM users");
                         </td>
 
                         <td class="text-center">
+                            <form method="POST" class="d-inline">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= $u['id'] ?>">
                             <?php if ($u['status'] === 'active'): ?>
-                                <a href="?action=suspend&id=<?= $u['id'] ?>"
-                                   class="btn btn-outline-warning btn-sm">
+                                <button name="action" value="suspend"
+                                        class="btn btn-outline-warning btn-sm">
                                    Suspend
-                                </a>
+                                </button>
                             <?php else: ?>
-                                <a href="?action=activate&id=<?= $u['id'] ?>"
-                                   class="btn btn-outline-success btn-sm">
+                                <button name="action" value="activate"
+                                        class="btn btn-outline-success btn-sm">
                                    Activate
-                                </a>
+                                </button>
                             <?php endif; ?>
 
-                            <a href="?action=delete&id=<?= $u['id'] ?>"
-                               class="btn btn-outline-danger btn-sm"
-                               onclick="return confirm('Are you sure you want to delete this user?')">
-                               Delete
-                            </a>
+                                <button name="action" value="delete"
+                                        class="btn btn-outline-danger btn-sm"
+                                        onclick="return confirm('Are you sure you want to delete this user?')">
+                                   Delete
+                                </button>
+                            </form>
                         </td>
                     </tr>
                 <?php endwhile; ?>

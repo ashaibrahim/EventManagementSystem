@@ -15,6 +15,7 @@ if (!in_array($_SESSION['role'], ['staff', 'student'])) {
 }
 
 require_once "../config/db.php";
+require_once "../config/csrf.php";
 
 $user_id = $_SESSION['user_id'];
 
@@ -108,11 +109,14 @@ $result = $stmt->get_result();
                                             Participants
                                         </a>
 
-                                        <a href="delete.php?id=<?= $row['id'] ?>"
-                                           class="btn btn-sm btn-outline-danger"
-                                           onclick="return confirm('Delete this event?')">
-                                            Delete
-                                        </a>
+                                        <form method="POST" action="delete.php" class="d-inline"
+                                              onsubmit="return confirm('Delete this event?')">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+                                        </form>
 
                                     </div>
                                 </td>
