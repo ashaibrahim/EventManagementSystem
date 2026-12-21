@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../includes/registration_helper.php";
 
 $user_id = $_SESSION['user_id'];
 $id      = (int)($_GET['id'] ?? 0);
@@ -47,6 +48,7 @@ if (isset($_POST['update'])) {
     $event_time        = $_POST['event_time'];
     $mode              = $_POST['mode'];
     $max_participant   = $_POST['max_participant'];
+    $reg_close_date    = !empty($_POST['reg_close_date']) ? $_POST['reg_close_date'] : null;
     $fee               = $_POST['fee'];
     $remarks           = $_POST['remarks'];
 
@@ -61,17 +63,23 @@ if (isset($_POST['update'])) {
         $poster_name = $event['poster'];
     }
 
+    /* CR-02: registration must close on or before the event date */
+    if ($reg_close_date && $reg_close_date > $event_date) {
+        $message = "Registration close date cannot be after the event date.";
+    }
+
     /* UPDATE EVENT */
+    if ($message === "") { // CR-02: only save when the dates are valid
     $stmt = $conn->prepare("
         UPDATE events SET
             event_name=?, description=?, organizer=?, contact_person=?, contact_no=?,
             type=?, venue=?, event_date=?, event_time=?, mode=?,
-            max_participant=?, fee=?, remarks=?, poster=?
+            reg_close_date=?, max_participant=?, fee=?, remarks=?, poster=?
         WHERE id=?
     ");
 
     $stmt->bind_param(
-        "ssssssssssisssi",
+        "sssssssssssisssi",
         $event_name,
         $description,
         $organizer,
@@ -82,6 +90,7 @@ if (isset($_POST['update'])) {
         $event_date,
         $event_time,
         $mode,
+        $reg_close_date,
         $max_participant,
         $fee,
         $remarks,
@@ -114,6 +123,12 @@ if (isset($_POST['update'])) {
 
         $participants->close();
 
+        /* CR-02: if the organiser added seats, fill them from the waiting list */
+        $notifier = new NotificationService($conn);
+        while (promoteFromWaitlist($conn, $id, $notifier)) {
+            // keep promoting until the event is full or the list is empty
+        }
+
         header("Location: my_events.php");
         exit;
 
@@ -122,6 +137,7 @@ if (isset($_POST['update'])) {
     }
 
     $stmt->close();
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -227,8 +243,14 @@ foreach ($types as $t):
 <div class="row">
 <div class="col-md-6 mb-3">
 <label class="form-label">Max Participants</label>
-<input type="number" name="max_participant" class="form-control"
+<input type="number" name="max_participant" class="form-control" min="1"
        value="<?= $event['max_participant'] ?>">
+</div>
+
+<div class="col-md-6 mb-3">
+<label class="form-label">Registration Close Date</label>
+<input type="date" name="reg_close_date" class="form-control"
+       value="<?= htmlspecialchars($event['reg_close_date'] ?? '') ?>">
 </div>
 
 <div class="col-md-6 mb-3">

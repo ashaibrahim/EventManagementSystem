@@ -29,15 +29,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     $event_time      = $_POST['event_time'] ?? '';
     $mode            = $_POST['mode'] ?? '';
     $max_participant = $_POST['max_participant'] ?: null;
+    $reg_close_date  = !empty($_POST['reg_close_date']) ? $_POST['reg_close_date'] : null;
     $fee             = $_POST['fee'] ?? '';
     $remarks         = $_POST['remarks'] ?? '';
     $visibility      = $_POST['visibility'] ?? 'public';
     $status          = 'pending';
 
+    /* CR-02: registration must close on or before the event date */
+    if ($reg_close_date && $event_date && $reg_close_date > $event_date) {
+        $message = "<div class='alert alert-danger'>Registration close date cannot be after the event date.</div>";
+    }
+
     /* =========================
        POSTER UPLOAD
     ========================= */
-    if (!isset($_FILES['poster']) || $_FILES['poster']['error'] !== 0) {
+    if ($message !== "") {
+        // stop here: the dates are not valid
+    } elseif (!isset($_FILES['poster']) || $_FILES['poster']['error'] !== 0) {
         $message = "<div class='alert alert-danger'>Poster upload failed</div>";
     } else {
 
@@ -57,10 +65,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
         $sql = "INSERT INTO events (
                     user_id, event_name, description, organizer,
                     contact_person, contact_no, type, venue,
-                    event_date, event_time, mode,
+                    event_date, event_time, mode, reg_close_date,
                     max_participant, fee, remarks,
                     poster, visibility, status
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
         $stmt = $conn->prepare($sql);
 
@@ -69,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
         }
 
         $stmt->bind_param(
-            "issssssssssisssss",
+            "isssssssssssisssss",
             $user_id,
             $event_name,
             $description,
@@ -81,6 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
             $event_date,
             $event_time,
             $mode,
+            $reg_close_date,
             $max_participant,
             $fee,
             $remarks,
@@ -213,7 +222,15 @@ $notifier->notifyAdmins(
 
 <div class="col-md-4 mb-3">
 <label class="form-label">Max Participants</label>
-<input type="number" name="max_participant" class="form-control">
+<input type="number" name="max_participant" class="form-control" min="1">
+</div>
+</div>
+
+<div class="row">
+<div class="col-md-4 mb-3">
+<label class="form-label">Registration Close Date</label>
+<input type="date" name="reg_close_date" class="form-control">
+<small class="text-muted">Leave empty to keep registration open until the event.</small>
 </div>
 </div>
 
