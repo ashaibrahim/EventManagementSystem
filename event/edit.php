@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../includes/upload_helper.php";
 require_once "../includes/registration_helper.php";
 
 $user_id = $_SESSION['user_id'];
@@ -52,15 +53,16 @@ if (isset($_POST['update'])) {
     $fee               = $_POST['fee'];
     $remarks           = $_POST['remarks'];
 
-    /* Optional poster update */
+    /* Optional poster update (CR-03: checked on the server) */
+    $poster_name = $event['poster'];
     if (!empty($_FILES['poster']['name'])) {
-        $poster_name = time() . "_" . basename($_FILES['poster']['name']);
-        move_uploaded_file(
-            $_FILES['poster']['tmp_name'],
-            "../uploads/" . $poster_name
-        );
-    } else {
-        $poster_name = $event['poster'];
+        $uploadError = "";
+        $newPoster   = savePoster($_FILES['poster'], $uploadError);
+        if ($newPoster === null) {
+            $message = $uploadError;
+        } else {
+            $poster_name = $newPoster;
+        }
     }
 
     /* CR-02: registration must close on or before the event date */
@@ -69,7 +71,7 @@ if (isset($_POST['update'])) {
     }
 
     /* UPDATE EVENT */
-    if ($message === "") { // CR-02: only save when the dates are valid
+    if ($message === "") { // CR-02 + CR-03: only save when the dates and poster are valid
     $stmt = $conn->prepare("
         UPDATE events SET
             event_name=?, description=?, organizer=?, contact_person=?, contact_no=?,
@@ -242,14 +244,14 @@ foreach ($types as $t):
 
 <div class="row">
 <div class="col-md-6 mb-3">
-<label class="form-label">Max Participants</label>
-<input type="number" name="max_participant" class="form-control" min="1"
+<label class="form-label" for="max_participant">Max Participants</label>
+<input type="number" id="max_participant" name="max_participant" class="form-control" min="1"
        value="<?= $event['max_participant'] ?>">
 </div>
 
 <div class="col-md-6 mb-3">
-<label class="form-label">Registration Close Date</label>
-<input type="date" name="reg_close_date" class="form-control"
+<label class="form-label" for="reg_close_date">Registration Close Date</label>
+<input type="date" id="reg_close_date" name="reg_close_date" class="form-control"
        value="<?= htmlspecialchars($event['reg_close_date'] ?? '') ?>">
 </div>
 

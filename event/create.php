@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../includes/upload_helper.php";
 
 $message = "";
 
@@ -43,18 +44,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     /* =========================
        POSTER UPLOAD
     ========================= */
-    if ($message !== "") {
-        // stop here: the dates are not valid
-    } elseif (!isset($_FILES['poster']) || $_FILES['poster']['error'] !== 0) {
-        $message = "<div class='alert alert-danger'>Poster upload failed</div>";
-    } else {
+    /* CR-03: check the poster on the server and save it with a random name */
+    $uploadError = "";
+    $poster_name = savePoster($_FILES['poster'] ?? [], $uploadError);
 
-        $poster_name = time() . "_" . basename($_FILES['poster']['name']);
-        $target = "../uploads/" . $poster_name;
-
-        if (!move_uploaded_file($_FILES['poster']['tmp_name'], $target)) {
-            $message = "<div class='alert alert-danger'>Failed to save poster</div>";
-        }
+    if ($poster_name === null) {
+        $message = "<div class='alert alert-danger'>" . htmlspecialchars($uploadError) . "</div>";
     }
 
     /* =========================
@@ -221,15 +216,15 @@ $notifier->notifyAdmins(
 </div>
 
 <div class="col-md-4 mb-3">
-<label class="form-label">Max Participants</label>
-<input type="number" name="max_participant" class="form-control" min="1">
+<label class="form-label" for="max_participant">Max Participants</label>
+<input type="number" id="max_participant" name="max_participant" class="form-control" min="1">
 </div>
 </div>
 
 <div class="row">
 <div class="col-md-4 mb-3">
-<label class="form-label">Registration Close Date</label>
-<input type="date" name="reg_close_date" class="form-control">
+<label class="form-label" for="reg_close_date">Registration Close Date</label>
+<input type="date" id="reg_close_date" name="reg_close_date" class="form-control">
 <small class="text-muted">Leave empty to keep registration open until the event.</small>
 </div>
 </div>
