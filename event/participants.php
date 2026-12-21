@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../includes/registration_helper.php";
 
 $user_id  = $_SESSION['user_id'];
 $event_id = (int)($_GET['event_id'] ?? 0);
@@ -100,6 +101,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['reg
 
         $notifier = new NotificationService($conn);
         $notifier->send($participant_id, $title, $msg, 'registration');
+
+        /* CR-02: the rejected seat goes to the first person on the waiting list */
+        promoteFromWaitlist($conn, $event_id, $notifier);
     }
 
     /* =========================
@@ -212,7 +216,8 @@ Export CSV
 <td>
 <span class="badge bg-<?=
 $row['status']=='approved'?'success':
-($row['status']=='rejected'?'danger':'warning') ?>">
+($row['status']=='rejected'?'danger':
+($row['status']=='waitlisted'?'info text-dark':'warning')) ?>">
 <?= ucfirst($row['status']) ?>
 </span>
 </td>
