@@ -266,3 +266,28 @@ foreach ($types as $t):
 <label class="form-label">Remarks</label>
 <textarea name="remarks" class="form-control" rows="2"><?= htmlspecialchars($event['remarks']) ?></textarea>
 </div>
+
+<div class="mb-3">
+<label class="form-label">Current Poster</label><br>
+<img src="../uploads/<?= htmlspecialchars($event['poster']) ?>" width="160" class="rounded shadow-sm">
+</div>
+
+<div class="mb-4">
+<label class="form-label">Change Poster (optional)</label>
+<input type="file" name="poster" class="form-control" accept="image/*">
+</div>
+
+<div class="d-flex gap-2">
+<button type="submit" name="update" class="btn btn-primary">Update Event</button>
+<a href="my_events.php" class="btn btn-outline-secondary">Back</a>
+</div>
+
+</form>
+
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
