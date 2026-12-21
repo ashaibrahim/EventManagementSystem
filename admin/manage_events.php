@@ -4,6 +4,7 @@ session_start();
 require_once "../config/session_timeout.php";
 require_once "../config/db.php";
 require_once "../includes/NotificationService.php";
+require_once "../config/csrf.php";
 
 /* =========================
    ADMIN ACCESS CHECK
@@ -15,14 +16,21 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 /* =========================
    HANDLE ACTIONS
 ========================= */
-if (isset($_GET['action'], $_GET['id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'])) {
 
-    $id = (int)$_GET['id'];
+    /* CR-03: only accept a POST form with a valid CSRF token */
+    if (!csrf_verify()) {
+        http_response_code(403);
+        die("Invalid request.");
+    }
+
+    $id     = (int)$_POST['id'];
+    $action = $_POST['action'];
 
     /* =========================
        APPROVE EVENT + NOTIFY
     ========================= */
-    if ($_GET['action'] === 'approve') {
+    if ($action === 'approve') {
 
         $stmt = $conn->prepare("
             UPDATE events 
@@ -60,7 +68,7 @@ if (isset($_GET['action'], $_GET['id'])) {
     /* =========================
        REJECT EVENT + NOTIFY
     ========================= */
-    if ($_GET['action'] === 'reject') {
+    if ($action === 'reject') {
 
         $stmt = $conn->prepare("
             UPDATE events SET status='rejected' WHERE id=?
@@ -70,9 +78,11 @@ if (isset($_GET['action'], $_GET['id'])) {
         $stmt->close();
 
         // notify creator
-        $event = $conn->query("
-            SELECT event_name, user_id FROM events WHERE id=$id
-        ")->fetch_assoc();
+        $eventStmt = $conn->prepare("SELECT event_name, user_id FROM events WHERE id=?");
+        $eventStmt->bind_param("i", $id);
+        $eventStmt->execute();
+        $event = $eventStmt->get_result()->fetch_assoc();
+        $eventStmt->close();
 
         if ($event) {
             $title = "Event Rejected";
@@ -86,7 +96,7 @@ if (isset($_GET['action'], $_GET['id'])) {
     /* =========================
        ARCHIVE EVENT
     ========================= */
-    if ($_GET['action'] === 'archive') {
+    if ($action === 'archive') {
         $stmt = $conn->prepare("
             UPDATE events SET status='archived' WHERE id=?
         ");
@@ -98,7 +108,7 @@ if (isset($_GET['action'], $_GET['id'])) {
     /* =========================
        HIGHLIGHT EVENT
     ========================= */
-    if ($_GET['action'] === 'highlight') {
+    if ($action === 'highlight') {
         $stmt = $conn->prepare("
             UPDATE events SET highlighted=1 
             WHERE id=? AND status='approved'
@@ -189,33 +199,33 @@ $events = $conn->query("
 <div class="d-flex gap-2 flex-wrap">
 
 <?php if ($e['status'] === 'pending'): ?>
-<a href="?action=approve&id=<?= $e['id'] ?>"
-   class="btn btn-sm btn-success"
-   onclick="return confirm('Approve this event?')">
-Approve
-</a>
+<form method="POST" class="d-inline" onsubmit="return confirm('Approve this event?')">
+<?= csrf_field() ?>
+<input type="hidden" name="id" value="<?= $e['id'] ?>">
+<button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+</form>
 
-<a href="?action=reject&id=<?= $e['id'] ?>"
-   class="btn btn-sm btn-danger"
-   onclick="return confirm('Reject this event?')">
-Reject
-</a>
+<form method="POST" class="d-inline" onsubmit="return confirm('Reject this event?')">
+<?= csrf_field() ?>
+<input type="hidden" name="id" value="<?= $e['id'] ?>">
+<button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button>
+</form>
 <?php endif; ?>
 
 <?php if ($e['status'] === 'approved' && !$e['highlighted']): ?>
-<a href="?action=highlight&id=<?= $e['id'] ?>"
-   class="btn btn-sm btn-info"
-   onclick="return confirm('Highlight this event?')">
-Highlight
-</a>
+<form method="POST" class="d-inline" onsubmit="return confirm('Highlight this event?')">
+<?= csrf_field() ?>
+<input type="hidden" name="id" value="<?= $e['id'] ?>">
+<button name="action" value="highlight" class="btn btn-sm btn-info">Highlight</button>
+</form>
 <?php endif; ?>
 
 <?php if ($e['status'] !== 'archived'): ?>
-<a href="?action=archive&id=<?= $e['id'] ?>"
-   class="btn btn-sm btn-secondary"
-   onclick="return confirm('Archive this event?')">
-Archive
-</a>
+<form method="POST" class="d-inline" onsubmit="return confirm('Archive this event?')">
+<?= csrf_field() ?>
+<input type="hidden" name="id" value="<?= $e['id'] ?>">
+<button name="action" value="archive" class="btn btn-sm btn-secondary">Archive</button>
+</form>
 <?php endif; ?>
 
 </div>

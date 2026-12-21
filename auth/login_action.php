@@ -35,6 +35,13 @@ if (!password_verify($password, $user['password'])) {
     exit();
 }
 
+/* CR-03: block suspended accounts */
+if ($user['status'] === 'suspended') {
+    $_SESSION['login_error'] = "Your account has been suspended. Please contact the admin.";
+    header("Location: login.php");
+    exit();
+}
+
 /* Login success → store session */
 $_SESSION['user_id'] = $user['id'];
 $_SESSION['name']    = $user['name'];

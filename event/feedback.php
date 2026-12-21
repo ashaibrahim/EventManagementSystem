@@ -1,13 +1,19 @@
 <?php
 session_start();
 require_once "../config/db.php";
+require_once "../config/csrf.php";
+require_once "../includes/feedback_helper.php";
 
 if (!isset($_SESSION['user_id'])) {
-    die("Please login.");
+    header("Location: ../auth/login.php");
+    exit;
 }
 
 $user_id  = $_SESSION['user_id'];
-$event_id = (int)$_GET['event_id'];
+$event_id = (int)($_GET['event_id'] ?? 0);
+
+/* CR-03: only attendees who have not rated yet see the form */
+$reason = feedbackNotAllowedReason($conn, $user_id, $event_id);
 ?>
 
 <!DOCTYPE html>
@@ -25,7 +31,11 @@ $event_id = (int)$_GET['event_id'];
 
             <h4 class="mb-3">Rate This Event</h4>
 
+            <?php if ($reason !== ""): ?>
+                <div class="alert alert-warning"><?= htmlspecialchars($reason) ?></div>
+            <?php else: ?>
             <form method="POST" action="submit_feedback.php">
+                <?= csrf_field() ?>
 
                 <input type="hidden" name="event_id" value="<?= $event_id ?>">
 
@@ -48,6 +58,7 @@ $event_id = (int)$_GET['event_id'];
 
                 <button class="btn btn-success">Submit Feedback</button>
             </form>
+            <?php endif; ?>
 
         </div>
     </div>
