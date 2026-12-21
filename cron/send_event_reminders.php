@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../includes/NotificationService.php";
 
 $tomorrow = date('Y-m-d');
 
@@ -33,16 +34,10 @@ $result = $stmt->get_result();
 /* Send notifications */
 while ($row = $result->fetch_assoc()) {
 
-    $notif = $conn->prepare("
-        INSERT INTO notifications (user_id, title, message, type, sent_date)
-        VALUES (?, ?, ?, 'reminder', ?)
-    ");
-
     $title = "Event Reminder";
     $msg   = "Reminder: '{$row['event_name']}' is happening tomorrow ({$row['event_date']}).";
     $today = date('Y-m-d');
 
-    $notif->bind_param("isss", $row['user_id'], $title, $msg, $today);
-    $notif->execute();
-    $notif->close();
+    $notifier = new NotificationService($conn);
+    $notifier->send($row['user_id'], $title, $msg, 'reminder', $today);
 }

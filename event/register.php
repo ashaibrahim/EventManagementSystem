@@ -7,6 +7,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once "../config/db.php";
+require_once "../includes/NotificationService.php";
 
 $user_id  = $_SESSION['user_id'];
 $event_id = (int)($_GET['id'] ?? 0);
@@ -68,17 +69,11 @@ if (isset($_POST['confirm_register']) && !$alreadyRegistered && !$isCreator) {
         /* =========================
            NOTIFY EVENT CREATOR
         ========================= */
-        $notif = $conn->prepare("
-            INSERT INTO notifications (user_id, title, message, type)
-            VALUES (?, ?, ?, 'registration')
-        ");
-
         $title   = "New Participant Registered";
         $message = "A new participant has registered for your event '{$event_name}'.";
 
-        $notif->bind_param("iss", $creator_id, $title, $message);
-        $notif->execute();
-        $notif->close();
+        $notifier = new NotificationService($conn);
+        $notifier->send($creator_id, $title, $message, 'registration');
 
         $_SESSION['register_success'] =
             "You have successfully registered for <strong>" .

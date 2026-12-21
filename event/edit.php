@@ -7,6 +7,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once "../config/db.php";
+require_once "../includes/NotificationService.php";
 
 $user_id = $_SESSION['user_id'];
 $id      = (int)($_GET['id'] ?? 0);
@@ -104,17 +105,11 @@ if (isset($_POST['update'])) {
 
         while ($p = $result->fetch_assoc()) {
 
-            $notif = $conn->prepare("
-                INSERT INTO notifications (user_id, title, message, type)
-                VALUES (?, ?, ?, 'update')
-            ");
-
             $title = "Event Updated";
             $msg   = "Details for '{$event_name}' have been updated.";
 
-            $notif->bind_param("iss", $p['user_id'], $title, $msg);
-            $notif->execute();
-            $notif->close();
+            $notifier = new NotificationService($conn);
+            $notifier->send($p['user_id'], $title, $msg, 'update');
         }
 
         $participants->close();

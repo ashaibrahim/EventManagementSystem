@@ -7,6 +7,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once "../config/db.php";
+require_once "../includes/NotificationService.php";
 
 $message = "";
 
@@ -101,20 +102,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
             </div>";
         }
 // notify admin about new event approval request
-$admins = $conn->query("SELECT id FROM users WHERE role = 'admin'");
-
-while ($a = $admins->fetch_assoc()) {
-    $stmtN = $conn->prepare("
-        INSERT INTO notifications (user_id, title, message, type)
-        VALUES (?, ?, ?, 'approval')
-    ");
-
-    $title = "New Event Pending Approval";
-    $msg   = "Event '{$event_name}' is waiting for approval.";
-
-    $stmtN->bind_param("iss", $a['id'], $title, $msg);
-    $stmtN->execute();
-}
+$notifier = new NotificationService($conn);
+$notifier->notifyAdmins(
+    "New Event Pending Approval",
+    "Event '{$event_name}' is waiting for approval."
+);
 
         $stmt->close();
     }

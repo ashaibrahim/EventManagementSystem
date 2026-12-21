@@ -3,6 +3,7 @@ session_start();
 
 require_once "../config/session_timeout.php";
 require_once "../config/db.php";
+require_once "../includes/NotificationService.php";
 
 /* =========================
    ADMIN ACCESS CHECK
@@ -45,17 +46,11 @@ if (isset($_GET['action'], $_GET['id'])) {
 
             // notify creator
             if ($event) {
-                $notif = $conn->prepare("
-                    INSERT INTO notifications (user_id, title, message, type)
-                    VALUES (?, ?, ?, 'approval')
-                ");
-
                 $title = "Event Approved";
                 $message = "Your event '{$event['event_name']}' has been approved.";
 
-                $notif->bind_param("iss", $event['user_id'], $title, $message);
-                $notif->execute();
-                $notif->close();
+                $notifier = new NotificationService($conn);
+                $notifier->send($event['user_id'], $title, $message, 'approval');
             }
         }
 
@@ -80,17 +75,11 @@ if (isset($_GET['action'], $_GET['id'])) {
         ")->fetch_assoc();
 
         if ($event) {
-            $notif = $conn->prepare("
-                INSERT INTO notifications (user_id, title, message, type)
-                VALUES (?, ?, ?, 'approval')
-            ");
-
             $title = "Event Rejected";
             $message = "Your event '{$event['event_name']}' was rejected. Please review.";
 
-            $notif->bind_param("iss", $event['user_id'], $title, $message);
-            $notif->execute();
-            $notif->close();
+                $notifier = new NotificationService($conn);
+                $notifier->send($event['user_id'], $title, $message, 'approval');
         }
     }
 
