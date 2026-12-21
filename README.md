@@ -14,7 +14,8 @@ to run locally on **XAMPP**.
 - **Role-based access:** public, student, staff and admin, each with its own menu and permissions.
 - **Events:** create, edit, delete and browse events with posters, categories, dates and venues.
 - **Registration:** students and staff register for events; organisers approve or reject participants.
-- **Feedback:** attendees rate events and leave comments.
+- **Capacity and deadlines:** registration closes on the event's close date; when an event is full, new registrations join a waiting list and move up automatically when a seat is freed.
+- **Feedback:** attendees marked present rate events once and leave comments; only the organiser and admins can read them.
 - **Notifications:** in-app alerts for registrations, approvals and reminders.
 - **Admin tools:** approve/highlight/archive events, manage users, view statistics and export PDF reports.
 
@@ -51,6 +52,14 @@ Open the **XAMPP Control Panel** and start **Apache** and **MySQL**.
 1. Open <http://localhost/phpmyadmin>.
 2. Click **New** and create a database named `cems_BI23110282`.
 3. Select it, open the **Import** tab, choose `cems_bi23110282.sql` from the project folder, and click **Import**.
+4. Run the database migrations, in this order. Open the **SQL** tab, paste the
+   contents of each file from `database/migrations/`, and click **Go**:
+   1. `CR-01_notifications_v1_to_v2.sql`
+   2. `CR-02_registrations_waitlist_v1_to_v2.sql`
+   3. `CR-03_events_rejected_status_v1_to_v2.sql`
+
+   Back up the database first (**Export → Go**). The app needs these changes:
+   without them, saving notifications, registrations and rejected events will fail.
 
 ### 5. Check the database settings
 Open `config/db.php` and make sure it matches your MySQL setup. The default
@@ -98,11 +107,14 @@ cems_BI23110282/
 ├── admin/          Admin dashboard, user & event management, reports, statistics
 ├── assets/css/     Stylesheet (theme)
 ├── auth/           Login, register, logout
-├── config/         Database connection & session handling
+├── config/         Database connection, session handling & CSRF protection
 ├── cron/           Scheduled event-reminder script
 ├── dashboard/      User dashboard & registered events
+├── database/
+│   └── migrations/ Schema changes v1 → v2 (run after importing the .sql file)
 ├── event/          Create, edit, view, register, feedback, participants
 ├── images/         Logo and static images
+├── includes/       Shared helpers: notifications, seat counting, uploads, feedback rules
 ├── notification/   Notification handling
 ├── partials/       Shared navbar
 ├── uploads/        Uploaded event posters
@@ -115,7 +127,17 @@ cems_BI23110282/
 
 ---
 
+## Versions
+
+| Tag    | Description |
+|--------|-------------|
+| `v1.0` | Legacy baseline, as originally built |
+| `v2.0` | Evolved baseline: reusable notification service (CR-01), registration close date, capacity and waiting list (CR-02), and security hardening (CR-03) |
+
+---
+
 ## Course information
 
-Developed for **KK34703 Web Engineering**,
+Developed for **KK34703 Web Engineering** and evolved for
+**KK45103 Software Evolution Management**,
 Faculty of Computing and Informatics, Universiti Malaysia Sabah.
